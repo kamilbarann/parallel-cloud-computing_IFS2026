@@ -1,22 +1,20 @@
 # Parallel Computing Labs
 
-Implementation of parallel computing tasks using CUDA and Python multiprocessing.
+Two vector addition examples use the same operation to explore different overheads. The CUDA version moves arrays between the host and the GPU. The CPU version splits the inputs between processes. A third example distributes matrix multiplication.
 
 ## Overview
 
-This repository contains three implementations demonstrating parallel computing concepts:
-
 | Task | Description | Technology |
 |------|-------------|------------|
-| 1 | Vector Addition (GPU) | PyCUDA |
-| 2 | Vector Addition (CPU) | multiprocessing |
-| 3 | Matrix Multiplication (CPU) | multiprocessing |
+| 1 | [Vector addition on the GPU](01_cuda_vector_add.py) | PyCUDA |
+| 2 | [Vector addition on the CPU](02_multiprocessing_vector_add.py) | multiprocessing |
+| 3 | [Matrix multiplication on the CPU](03_multiprocessing_matrix_mult.py) | multiprocessing |
 
 ## Requirements
 
 - Python 3.6+
 - NumPy
-- PyCUDA
+- PyCUDA and a CUDA-capable GPU for the GPU measurement in Task 1
 
 ```bash
 pip install numpy
@@ -94,25 +92,15 @@ Matrix A (split)     Matrix B     Matrix C (result)
 └──────────────┘    └────────┘    └──────────────┘
 ```
 
-## Performance Notes
+## What the timers include
 
-### CUDA (Task 1)
+| Experiment | Timed work | Baseline |
+|---|---|---|
+| CUDA addition | A call to `vector_add_gpu` after a warm-up, including transfers to and from GPU memory | NumPy addition |
+| Process-based addition | Creating a pool, passing arrays and slice boundaries to workers, and assembling the output | Sequential addition |
+| Matrix multiplication | Starting the pool and distributing rows of A along with matrix B | NumPy matrix multiplication |
 
-For simple vector addition, GPU can be **slower** than CPU because:
-- Data transfer overhead (CPU ↔ GPU memory copy)
-- Each thread performs only 1 addition operation
-- Vector addition is memory-bound, not compute-bound
-
-GPU acceleration works better for:
-- Complex computations (neural networks, physics simulations)
-- Data already on GPU (no transfer needed)
-- Operations with high arithmetic intensity
-
-### Multiprocessing (Tasks 2, 3)
-
-- Process creation and data serialization (pickle) adds overhead
-- For small data, sequential execution is faster
-- NumPy uses optimized BLAS libraries - hard to beat with simple parallelization
+The scripts print timings for each run. There is no saved benchmark series in this repository. To compare runs, keep input size and hardware fixed, repeat each configuration and record the NumPy thread settings. The matrix baseline may already use multiple BLAS threads.
 
 ## Project Structure
 
@@ -122,4 +110,3 @@ GPU acceleration works better for:
 ├── 03_multiprocessing_matrix_mult.py  # CPU parallel matrix multiplication
 └── README.md
 ```
-
